@@ -1,3 +1,5 @@
+using System;
+
 /// <summary>
 /// バトル中に発生した出来事を表す基底クラス
 /// </summary>
@@ -19,8 +21,8 @@ public sealed class SkillUsedEvent : BattleEvent
 
     public SkillUsedEvent(BattleMonster user, SkillData skill)
     {
-        User = user;
-        Skill = skill;
+        User = user ?? throw new ArgumentNullException(nameof(user));
+        Skill = skill ?? throw new ArgumentNullException(nameof(skill));
     }
 }
 
