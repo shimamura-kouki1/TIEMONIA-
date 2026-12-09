@@ -9,14 +9,14 @@ public sealed class StatusEffectProcessor
     /// <summary>
     /// 行動前に状態異常による行動制限を確認する
     /// </summary>
-    public bool CanAct(BattleMonster monster)
+    public bool CanAct(BattleUnit monster)
     {
         // TODO: 麻痺・眠り・凍結などの判定
         return true;
     }
 
     /// <summary>ターン終了時に状態異常の処理をする </summary>
-    public void ProcessEndTurn(BattleMonster monster)
+    public void ProcessEndTurn(BattleUnit monster)
     {
         if (monster == null || monster.IsFainted) return;
 
@@ -36,7 +36,7 @@ public sealed class StatusEffectProcessor
     /// 毒状態の処理
     /// </summary>
     /// <param name="monster"></param>
-    private void Poison(BattleMonster monster)
+    private void Poison(BattleUnit monster)
     {
         //毎ターン最大体力の10/1を減らす
         int damage = Math.Max(1, monster.MaxHp / 10);
@@ -44,7 +44,7 @@ public sealed class StatusEffectProcessor
     }
 
     /// <summary>やけど状態の処理</summary>
-    private void Burn(BattleMonster monster)
+    private void Burn(BattleUnit monster)
     {
         // TODO: やけどのダメージ処理
     }

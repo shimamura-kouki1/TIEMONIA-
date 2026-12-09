@@ -5,7 +5,7 @@ using System;
 /// </summary>
 public class DamageCalculator
 {
-    public int CalculateDamage(BattleMonster attacker, BattleMonster target, SkillData skill)
+    public int CalculateDamage(BattleUnit attacker, BattleUnit target, SkillData skill)
     {
         if (attacker == null)
             throw new ArgumentNullException(nameof(attacker));

@@ -14,12 +14,12 @@ public abstract class BattleEvent
 public sealed class SkillUsedEvent : BattleEvent
 {
     /// <summary> 技を使用したモンスター </summary>
-    public BattleMonster User { get; }
+    public BattleUnit User { get; }
 
     /// <summary> 使用した技 </summary>
     public SkillData Skill { get; }
 
-    public SkillUsedEvent(BattleMonster user, SkillData skill)
+    public SkillUsedEvent(BattleUnit user, SkillData skill)
     {
         User = user ?? throw new ArgumentNullException(nameof(user));
         Skill = skill ?? throw new ArgumentNullException(nameof(skill));
@@ -32,7 +32,7 @@ public sealed class SkillUsedEvent : BattleEvent
 public sealed class DamageEvent : BattleEvent
 {
     /// <summary>ダメージを受けたモンスター</summary>
-    public BattleMonster Target { get; }
+    public BattleUnit Target { get; }
 
     /// <summary>受けたダメージ量</summary>
     public int Damage { get; }
@@ -44,7 +44,7 @@ public sealed class DamageEvent : BattleEvent
     public int AfterHp { get; }
 
     public DamageEvent(
-        BattleMonster target,
+        BattleUnit target,
         int damage,
         int beforeHp,
         int afterHp)
@@ -62,9 +62,9 @@ public sealed class DamageEvent : BattleEvent
 public sealed class MonsterFaintedEvent : BattleEvent
 {
     /// <summary>倒れたモンスター</summary>
-    public BattleMonster Monster { get; }
+    public BattleUnit Monster { get; }
 
-    public MonsterFaintedEvent(BattleMonster monster)
+    public MonsterFaintedEvent(BattleUnit monster)
     {
         Monster = monster;
     }
@@ -76,13 +76,13 @@ public sealed class MonsterFaintedEvent : BattleEvent
 public sealed class SkillMissedEvent : BattleEvent
 {
     /// <summary> 技を使用したモンスター </summary>
-    public BattleMonster User { get; }
+    public BattleUnit User { get; }
 
     /// <summary> 使用した技 </summary>
     public SkillData Skill { get; }
 
     /// <summary> 攻撃対象 </summary>
-    public BattleMonster Target { get; }
+    public BattleUnit Target { get; }
 
     /// <summary>
     /// モンスターが攻撃を外した時のイベント
@@ -90,7 +90,7 @@ public sealed class SkillMissedEvent : BattleEvent
     /// <param name="user">技使用者</param>
     /// <param name="skill">使用技</param>
     /// <param name="target">攻撃される対象</param>
-    public SkillMissedEvent(BattleMonster user,SkillData skill,BattleMonster target)
+    public SkillMissedEvent(BattleUnit user,SkillData skill,BattleUnit target)
     {
         User = user;
         Skill = skill;

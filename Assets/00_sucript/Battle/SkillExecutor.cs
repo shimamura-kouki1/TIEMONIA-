@@ -45,7 +45,7 @@ public class SkillExecutor
 
         if(action.Skill == null) throw new ArgumentException("使用する技が設定されていません", nameof(action));
 
-        BattleMonster attacker = action.User;
+        BattleUnit attacker = action.User;
 
         //行動するモンスターが倒れている場合実行しない
         if (attacker.IsFainted) return;
@@ -54,7 +54,7 @@ public class SkillExecutor
         events.Add(new SkillUsedEvent(attacker, action.Skill));
 
         //対象ごとに命中判定とダメージ判定を行う
-        foreach(BattleMonster target in action.Targets)
+        foreach(BattleUnit target in action.Targets)
         {
             if (target == null || target.IsFainted) continue;
 

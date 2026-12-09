@@ -6,7 +6,7 @@ using System;
 public sealed class BattleAction
 {
     /// <summary>行動するモンスター</summary>
-    public BattleMonster User { get; }
+    public BattleUnit User { get; }
 
     /// <summary>行動の種類</summary>
     public ActionType Type { get; }
@@ -15,7 +15,7 @@ public sealed class BattleAction
     public SkillData Skill { get; }
 
     /// <summary>行動の対象</summary>
-    public BattleMonster[] Targets { get; }
+    public BattleUnit[] Targets { get; }
 
     /// <summary>
     /// バトルアクションの生成
@@ -26,15 +26,15 @@ public sealed class BattleAction
     /// <param name="targets">行動の対象</param>
     /// <exception cref="ArgumentNullException"></exception>
     public BattleAction(
-       BattleMonster user,
+       BattleUnit user,
        ActionType type,
        SkillData skill,
-       BattleMonster[] targets)
+       BattleUnit[] targets)
     {
         User = user ?? throw new ArgumentNullException(nameof(user));
         Type = type;
         Skill = skill;
-        Targets = targets ?? Array.Empty<BattleMonster>();
+        Targets = targets ?? Array.Empty<BattleUnit>();
     }
 }
 

@@ -5,23 +5,29 @@ using System;
 /// <summary>
 /// 戦闘に参加しているモンスターの状態を管理するクラス
 /// </summary>
-public sealed class BattleMonster
+public sealed class BattleUnit
 {
     public Monster Owner { get; }
     public BattleSide Side { get; }
 
     public string Name => Owner.Name;
     public int CurrentHp { get; private set; }
+    public int CurrentMp { get; private set; }
 
 
     private int _maxHp;
     private int _attack;
+    private int _magicAttack;
     private int _defense;
+    public int _magicDefense;
     private int _speed;
 
     public int MaxHp => _maxHp;
     public int Attack => _attack;
+    public int MagicAttack => _magicAttack;
     public int Defense => _defense;
+    public int MagicDefense => _magicDefense;
+
     public int EffectiveSpeed => _speed;
 
     /// <summary>戦闘後も引き継ぐ状態異常</summary>
@@ -37,7 +43,7 @@ public sealed class BattleMonster
     /// <summary>
     /// 戦闘参加者を初期化する
     /// </summary>
-    public BattleMonster(
+    public BattleUnit(
         Monster owner, BattleSide side)
     {
         Owner = owner ?? throw new ArgumentNullException(nameof(owner));
