@@ -30,6 +30,21 @@ public class Player
         CurrentMp = currentMp;
     }
 
+    PlayerAttributes initialAttributes = new PlayerAttributes
+    {
+        InitialStrength = 5,
+        InitialIntelligence = 5,
+        InitialVitality = 5,
+        InitialSpirit = 5,
+        InitialAgility = 5,
+
+        AllocatedStrength = 0,
+        AllocatedIntelligence = 0,
+        AllocatedVitality = 0,
+        AllocatedSpirit = 0,
+        AllocatedAgility = 0
+    };
+
     /// <summary>
     /// 能力ポイントを指定した能力値に割り振る
     /// </summary>
