@@ -9,7 +9,15 @@ public class Player
     public int CurrentHp { get; private set; }
     public int CurrentMp { get; private set; }
 
+    // 現在の能力値を外部から取得するためのプロパティ
+    public int Strength => GetAttributeValue(PlayerAttributeType.Strength);
+    public int Intelligence => GetAttributeValue(PlayerAttributeType.Intelligence);
+    public int Vitality => GetAttributeValue(PlayerAttributeType.Vitality);
+    public int Spirit => GetAttributeValue(PlayerAttributeType.Spirit);
+    public int Agility => GetAttributeValue(PlayerAttributeType.Agility);
+
     private PlayerAttributes _attributes;
+    private const int _maxLevel = 100;
 
     public Player(string name,
     int level,
@@ -29,21 +37,6 @@ public class Player
         CurrentHp = currentHp;
         CurrentMp = currentMp;
     }
-
-    PlayerAttributes initialAttributes = new PlayerAttributes
-    {
-        InitialStrength = 5,
-        InitialIntelligence = 5,
-        InitialVitality = 5,
-        InitialSpirit = 5,
-        InitialAgility = 5,
-
-        AllocatedStrength = 0,
-        AllocatedIntelligence = 0,
-        AllocatedVitality = 0,
-        AllocatedSpirit = 0,
-        AllocatedAgility = 0
-    };
 
     /// <summary>
     /// 能力ポイントを指定した能力値に割り振る
@@ -111,19 +104,19 @@ public class Player
         switch (type)
         {
             case PlayerAttributeType.Strength:
-                return 1 /* レベルに応じた上限 */;
+                return int.MaxValue /* レベルに応じた上限 */;
 
             case PlayerAttributeType.Intelligence:
-                return 1/* レベルに応じた上限 */;
+                return int.MaxValue/* レベルに応じた上限 */;
 
             case PlayerAttributeType.Vitality:
-                return 1/* レベルに応じた上限 */;
+                return int.MaxValue/* レベルに応じた上限 */;
 
             case PlayerAttributeType.Spirit:
-                return 1/* レベルに応じた上限 */;
+                return int.MaxValue/* レベルに応じた上限 */;
 
             case PlayerAttributeType.Agility:
-                return 1/* レベルに応じた上限 */;
+                return int.MaxValue /* レベルに応じた上限 */;
 
             default:
                 return 0;
@@ -180,6 +173,52 @@ public class Player
         }
     }
 
+    /// <summary>
+    /// 経験値を獲得する
+    /// </summary>
+    /// <param name="amount">獲得経験値</param>
+    /// <param name="abilityPointsPerLevel">レベルアップ時に獲得する能力ポイント</param>
+    /// <returns>レベルアップした回数</returns>
+    public int AddExperience(int amount,int abilityPointsPerLevel)
+    {
+        // 不正な値を受け付けない
+        if (amount <= 0 || abilityPointsPerLevel < 0)return 0 ;
+
+        // 最大レベルなら経験値を獲得しない
+        if (Level >= _maxLevel) return 0;
+
+        Experience += amount;
+
+        int levelUpCount = 0;
+
+        // レベルアップ条件を満たしている間、繰り返す
+        while (Level < _maxLevel && Experience >= GetRequiredExperience())
+        {
+            // 必要経験値を消費
+            Experience -= GetRequiredExperience();
+
+            // レベルアップ
+            Level++;
+
+            // 能力ポイントを獲得
+            AbilityPoints += abilityPointsPerLevel;
+
+            levelUpCount++;
+        }
+
+        // 最大レベルに到達した場合は経験値をリセット
+        if (Level >= _maxLevel)
+        {
+            Experience = 0;
+        }
+
+        return levelUpCount;
+    }
+
+    private int GetRequiredExperience()
+    {
+        return Level * 100;
+    }
 }
 
 /// <summary>
