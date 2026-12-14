@@ -1,3 +1,6 @@
+
+using System;
+
 public class Player
 {
     public string Name { get; private set; }
@@ -17,7 +20,20 @@ public class Player
     public int Agility => GetAttributeValue(PlayerAttributeType.Agility);
 
     private PlayerAttributes _attributes;
-    private const int _maxLevel = 100;
+
+    private readonly PlayerGrowthSettings _growthSettings;
+
+    /// <summary>
+    /// 最大HP
+    /// </summary>
+    public int MaxHp => _growthSettings.BaseHp + Vitality * _growthSettings.HpPerVitality;
+
+    /// <summary>
+    /// 最大MP
+    /// </summary>
+    public int MaxMp => _growthSettings.BaseMp + Spirit * _growthSettings.MpPerSpirit;
+
+
 
     public Player(string name,
     int level,
@@ -25,7 +41,8 @@ public class Player
     PlayerAttributes attributes,
     int abilityPoints,
     int currentHp,
-    int currentMp)
+    int currentMp,
+    PlayerGrowthSettings growthSettings)
     {
         Name = name;
         Level = level;
@@ -36,6 +53,8 @@ public class Player
 
         CurrentHp = currentHp;
         CurrentMp = currentMp;
+        _growthSettings = growthSettings
+         ?? throw new ArgumentNullException(nameof(growthSettings));
     }
 
     /// <summary>
@@ -185,14 +204,14 @@ public class Player
         if (amount <= 0 || abilityPointsPerLevel < 0)return 0 ;
 
         // 最大レベルなら経験値を獲得しない
-        if (Level >= _maxLevel) return 0;
+        if (Level >= _growthSettings.MaxLevel) return 0;
 
         Experience += amount;
 
         int levelUpCount = 0;
 
         // レベルアップ条件を満たしている間、繰り返す
-        while (Level < _maxLevel && Experience >= GetRequiredExperience())
+        while (Level < _growthSettings.MaxLevel && Experience >= GetRequiredExperience())
         {
             // 必要経験値を消費
             Experience -= GetRequiredExperience();
@@ -207,7 +226,7 @@ public class Player
         }
 
         // 最大レベルに到達した場合は経験値をリセット
-        if (Level >= _maxLevel)
+        if (Level >= _growthSettings.MaxLevel)
         {
             Experience = 0;
         }
@@ -217,7 +236,7 @@ public class Player
 
     private int GetRequiredExperience()
     {
-        return Level * 100;
+        return Level * _growthSettings.ExperienceMultiplier;
     }
 }
 
