@@ -1,6 +1,9 @@
 
 using System;
 
+/// <summary>
+/// ゲーム内出のプレイヤーの状態を管理する
+/// </summary>
 public class Player
 {
     public string Name { get; private set; }
@@ -22,6 +25,8 @@ public class Player
     public int Agility => GetAttributeValue(PlayerAttributeType.Agility);
 
     private PlayerAttributes _attributes;
+    private readonly PlayerData _playerData;
+    private readonly PlayerInitialAttributes _initialAttributes;
 
     private readonly PlayerGrowthSettings _growthSettings;
 
@@ -41,23 +46,32 @@ public class Player
     int level,
     int experience,
     int abilityPoints,
-    PlayerGrowthSettings growthSettings)
+    int currentHp,
+    int currentMp,
+    PlayerGrowthSettings growthSettings,
+    PlayerAttributes attributes)
     {
         if (playerData == null)
             throw new ArgumentNullException(nameof(playerData));
+
+        if (growthSettings == null)
+            throw new ArgumentNullException(nameof(growthSettings));
+
+        _playerData = playerData;
+        _initialAttributes = playerData.InitialAttributes;
 
         Name = playerData.PlayerName;
         Level = level;
         Experience = experience;
         AbilityPoints = abilityPoints;
 
-        _attributes = playerData.InitialAttributes;
+        _attributes = attributes;
 
         _growthSettings = growthSettings
          ?? throw new ArgumentNullException(nameof(growthSettings));
 
-        CurrentHp = MaxHp;
-        CurrentMp = MaxMp;
+        CurrentHp = Math.Clamp(currentHp,0,MaxHp);
+        CurrentMp = Math.Clamp(currentMp, 0, MaxMp);
     }
 
     /// <summary>
@@ -189,31 +203,31 @@ public class Player
         switch (type)
         {
             case PlayerAttributeType.Strength:
-                return _attributes.InitialStrength
+                return _playerData.InitialAttributes.Strength
                     + _attributes.AllocatedStrength;
 
             case PlayerAttributeType.Intelligence:
-                return _attributes.InitialIntelligence
+                return _playerData.InitialAttributes.Intelligence
                     + _attributes.AllocatedIntelligence;
 
             case PlayerAttributeType.Defense:
-                return _attributes.InitialDefense
+                return _playerData.InitialAttributes.Defense
                     + _attributes.AllocatedDefense;
 
             case PlayerAttributeType.MagicDefense:
-                return _attributes.InitialMagicDefense
+                return _playerData.InitialAttributes.MagicDefense
                     + _attributes.AllocatedMagicDefense;
 
             case PlayerAttributeType.Vitality:
-                return _attributes.InitialVitality
+                return _playerData.InitialAttributes.Vitality
                     + _attributes.AllocatedVitality;
 
             case PlayerAttributeType.Spirit:
-                return _attributes.InitialSpirit
+                return _playerData.InitialAttributes.Spirit
                     + _attributes.AllocatedSpirit;
 
             case PlayerAttributeType.Agility:
-                return _attributes.InitialAgility
+                return _playerData.InitialAttributes.Agility
                     + _attributes.AllocatedAgility;
 
             default:
@@ -272,18 +286,9 @@ public class Player
 /// <summary>
 /// プレイヤーの基礎能力値
 /// </summary>
-[System.Serializable]
+[Serializable]
 public struct PlayerAttributes
 {
-    // 初期能力値
-    public int InitialStrength;
-    public int InitialIntelligence;
-    public int InitialDefense;
-    public int InitialMagicDefense;
-    public int InitialVitality;
-    public int InitialSpirit;
-    public int InitialAgility;
-
     // 各能力値に振り分けたポイント数
     public int AllocatedStrength;
     public int AllocatedIntelligence;

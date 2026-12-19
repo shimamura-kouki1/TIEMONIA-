@@ -18,6 +18,12 @@ public class PlayerData : ScriptableObject
     private int _initialIntelligence = 10;
 
     [SerializeField]
+    private int _initialDefense = 10;
+
+    [SerializeField]
+    private int _initialMagicDefense = 10;
+
+    [SerializeField]
     private int _initialVitality = 10;
 
     [SerializeField]
@@ -28,12 +34,14 @@ public class PlayerData : ScriptableObject
 
     public string PlayerName => _playerName;
 
-    public PlayerAttributes InitialAttributes => new PlayerAttributes
+    public PlayerInitialAttributes InitialAttributes => new PlayerInitialAttributes
     {
-        InitialStrength = _initialStrength,
-        InitialIntelligence = _initialIntelligence,
-        InitialVitality = _initialVitality,
-        InitialSpirit = _initialSpirit,
-        InitialAgility = _initialAgility
+        Strength = _initialStrength,
+        Intelligence = _initialIntelligence,
+        Defense = _initialDefense,
+        MagicDefense = _initialMagicDefense,
+        Vitality = _initialVitality,
+        Spirit = _initialSpirit,
+        Agility = _initialAgility
     };
 }
