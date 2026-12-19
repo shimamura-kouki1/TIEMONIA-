@@ -15,6 +15,8 @@ public class Player
     // 現在の能力値を外部から取得するためのプロパティ
     public int Strength => GetAttributeValue(PlayerAttributeType.Strength);
     public int Intelligence => GetAttributeValue(PlayerAttributeType.Intelligence);
+    public int Defense => GetAttributeValue(PlayerAttributeType.Defense);
+    public int MagicDefense => GetAttributeValue(PlayerAttributeType.MagicDefense);
     public int Vitality => GetAttributeValue(PlayerAttributeType.Vitality);
     public int Spirit => GetAttributeValue(PlayerAttributeType.Spirit);
     public int Agility => GetAttributeValue(PlayerAttributeType.Agility);
@@ -35,26 +37,27 @@ public class Player
 
 
 
-    public Player(string name,
+    public Player(PlayerData playerData,
     int level,
     int experience,
-    PlayerAttributes attributes,
     int abilityPoints,
-    int currentHp,
-    int currentMp,
     PlayerGrowthSettings growthSettings)
     {
-        Name = name;
+        if (playerData == null)
+            throw new ArgumentNullException(nameof(playerData));
+
+        Name = playerData.PlayerName;
         Level = level;
         Experience = experience;
         AbilityPoints = abilityPoints;
 
-        _attributes = attributes;
+        _attributes = playerData.InitialAttributes;
 
-        CurrentHp = currentHp;
-        CurrentMp = currentMp;
         _growthSettings = growthSettings
          ?? throw new ArgumentNullException(nameof(growthSettings));
+
+        CurrentHp = MaxHp;
+        CurrentMp = MaxMp;
     }
 
     /// <summary>
@@ -84,6 +87,14 @@ public class Player
 
             case PlayerAttributeType.Intelligence:
                 _attributes.AllocatedIntelligence++;
+                break;
+
+            case PlayerAttributeType.Defense:
+                _attributes.AllocatedDefense++;
+                break;
+
+            case PlayerAttributeType.MagicDefense:
+                _attributes.AllocatedMagicDefense++;
                 break;
 
             case PlayerAttributeType.Vitality:
@@ -128,6 +139,12 @@ public class Player
             case PlayerAttributeType.Intelligence:
                 return int.MaxValue/* レベルに応じた上限 */;
 
+            case PlayerAttributeType.Defense:
+                return int.MaxValue;
+
+            case PlayerAttributeType.MagicDefense:
+                return int.MaxValue;
+
             case PlayerAttributeType.Vitality:
                 return int.MaxValue/* レベルに応じた上限 */;
 
@@ -148,6 +165,8 @@ public class Player
         AbilityPoints +=
             _attributes.AllocatedStrength +
             _attributes.AllocatedIntelligence +
+                _attributes.AllocatedDefense +
+    _attributes.AllocatedMagicDefense +
             _attributes.AllocatedVitality +
             _attributes.AllocatedSpirit +
             _attributes.AllocatedAgility;
@@ -155,6 +174,8 @@ public class Player
         // 振り分け情報を初期化
         _attributes.AllocatedStrength = 0;
         _attributes.AllocatedIntelligence = 0;
+        _attributes.AllocatedDefense = 0;
+        _attributes.AllocatedMagicDefense = 0;
         _attributes.AllocatedVitality = 0;
         _attributes.AllocatedSpirit = 0;
         _attributes.AllocatedAgility = 0;
@@ -174,6 +195,14 @@ public class Player
             case PlayerAttributeType.Intelligence:
                 return _attributes.InitialIntelligence
                     + _attributes.AllocatedIntelligence;
+
+            case PlayerAttributeType.Defense:
+                return _attributes.InitialDefense
+                    + _attributes.AllocatedDefense;
+
+            case PlayerAttributeType.MagicDefense:
+                return _attributes.InitialMagicDefense
+                    + _attributes.AllocatedMagicDefense;
 
             case PlayerAttributeType.Vitality:
                 return _attributes.InitialVitality
@@ -198,10 +227,10 @@ public class Player
     /// <param name="amount">獲得経験値</param>
     /// <param name="abilityPointsPerLevel">レベルアップ時に獲得する能力ポイント</param>
     /// <returns>レベルアップした回数</returns>
-    public int AddExperience(int amount,int abilityPointsPerLevel)
+    public int AddExperience(int amount, int abilityPointsPerLevel)
     {
         // 不正な値を受け付けない
-        if (amount <= 0 || abilityPointsPerLevel < 0)return 0 ;
+        if (amount <= 0 || abilityPointsPerLevel < 0) return 0;
 
         // 最大レベルなら経験値を獲得しない
         if (Level >= _growthSettings.MaxLevel) return 0;
@@ -249,6 +278,8 @@ public struct PlayerAttributes
     // 初期能力値
     public int InitialStrength;
     public int InitialIntelligence;
+    public int InitialDefense;
+    public int InitialMagicDefense;
     public int InitialVitality;
     public int InitialSpirit;
     public int InitialAgility;
@@ -256,6 +287,8 @@ public struct PlayerAttributes
     // 各能力値に振り分けたポイント数
     public int AllocatedStrength;
     public int AllocatedIntelligence;
+    public int AllocatedDefense;
+    public int AllocatedMagicDefense;
     public int AllocatedVitality;
     public int AllocatedSpirit;
     public int AllocatedAgility;
@@ -266,10 +299,12 @@ public struct PlayerAttributes
 /// </summary>
 public enum PlayerAttributeType
 {
-    Strength,
-    Intelligence,
-    Vitality,
-    Spirit,
-    Agility
+    Strength,       // 攻撃力
+    Intelligence,   // 魔法攻撃力
+    Vitality,       //HP
+    Spirit,         //MP
+    Defense,        // 防御力
+    MagicDefense,   // 魔法防御力
+    Agility         //素早さ
 }
 
