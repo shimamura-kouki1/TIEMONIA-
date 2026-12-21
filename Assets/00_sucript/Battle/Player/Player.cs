@@ -4,7 +4,7 @@ using System;
 /// <summary>
 /// ゲーム内出のプレイヤーの状態を管理する
 /// </summary>
-public class Player
+public class Player : IBattleParticipant
 {
     public string Name { get; private set; }
 
