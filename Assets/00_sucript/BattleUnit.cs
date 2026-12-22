@@ -5,7 +5,7 @@ using System;
 /// </summary>
 public sealed class BattleUnit
 {
-    public Monster Owner { get; }
+    public IBattleParticipant Owner { get; }
     public BattleSide Side { get; }
 
     public string Name => Owner.Name;
@@ -14,13 +14,15 @@ public sealed class BattleUnit
 
 
     private int _maxHp;
+    private int _maxMp;
     private int _attack;
     private int _magicAttack;
     private int _defense;
-    public int _magicDefense;
+    private int _magicDefense;
     private int _speed;
 
     public int MaxHp => _maxHp;
+    public int MaxMp => _maxMp;
     public int Attack => _attack;
     public int MagicAttack => _magicAttack;
     public int Defense => _defense;
@@ -42,17 +44,15 @@ public sealed class BattleUnit
     /// 戦闘参加者を初期化する
     /// </summary>
     public BattleUnit(
-        Monster owner, BattleSide side)
+        IBattleParticipant owner, BattleSide side)
     {
         Owner = owner ?? throw new ArgumentNullException(nameof(owner));
         Side = side;
 
-        _maxHp = owner.MaxHp;
-        _attack = owner.Attack;
-        _defense = owner.Defense;
-        _speed = owner.Speed;
+        LoadStats();
 
         CurrentHp = Math.Clamp(owner.CurrentHp, 0, MaxHp);
+        CurrentMp = Math.Clamp(owner.CurrentMp, 0, MaxMp);
         CurrentMajorStatus = owner.Status;
         CurrentBattleStatus = BattleStatus.None;
     }
@@ -66,15 +66,13 @@ public sealed class BattleUnit
         int oldMaxHp = _maxHp;
 
         //個体の最新ステータスを戦闘中のデータに反映する
-        _maxHp = Owner.MaxHp;
-        _attack = Owner.Attack;
-        _defense = Owner.Defense;
-        _speed = Owner.Speed;
+        LoadStats();
+        CurrentMp = Math.Min(CurrentMp, _maxMp);
 
         //最大HPの増加分だけ現在HPも増やす
         int hpIncrease = _maxHp - oldMaxHp;
 
-        if(hpIncrease > 0 && !IsFainted)
+        if (hpIncrease > 0 && !IsFainted)
         {
             CurrentHp = Math.Min(_maxHp, CurrentHp + hpIncrease);
         }
@@ -83,6 +81,18 @@ public sealed class BattleUnit
             //もし最大HPが減った場合、現在HPが上限を超えないようにする
             CurrentHp = Math.Min(CurrentHp, _maxHp);
         }
+    }
+
+    /// <summary>参加者の能力値を戦闘用データに読み込む</summary>
+    private void LoadStats()
+    {
+        _maxHp = Owner.MaxHp;
+        _maxMp = Owner.MaxMp;
+        _attack = Owner.Strength;
+        _magicAttack = Owner.Intelligence;
+        _defense = Owner.Defense;
+        _magicDefense = Owner.MagicDefense;
+        _speed = Owner.Agility;
     }
 
     /// <summary>HPを指定した分減らす</summary>

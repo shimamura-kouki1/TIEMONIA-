@@ -18,4 +18,11 @@ public interface IBattleParticipant
 
     int CurrentHp { get; }
     int CurrentMp { get; }
+
+    MajorStatus Status { get; }
+
+    // 戦闘結果の反映に使う
+    void SetHp(int hp);
+    void SetMp(int mp);
+    void SetStatus(MajorStatus status);
 }

@@ -14,6 +14,7 @@ public class Player : IBattleParticipant
 
     public int CurrentHp { get; private set; }
     public int CurrentMp { get; private set; }
+    public MajorStatus Status { get; private set; }
 
     // 現在の能力値を外部から取得するためのプロパティ
     public int Strength => GetAttributeValue(PlayerAttributeType.Strength);
@@ -73,6 +74,12 @@ public class Player : IBattleParticipant
         CurrentHp = Math.Clamp(currentHp,0,MaxHp);
         CurrentMp = Math.Clamp(currentMp, 0, MaxMp);
     }
+
+    public void SetHp(int hp) => CurrentHp = Math.Clamp(hp, 0, MaxHp);
+
+    public void SetMp(int mp) => CurrentMp = Math.Clamp(mp, 0, MaxMp);
+
+    public void SetStatus(MajorStatus status) => Status = status;
 
     /// <summary>
     /// 能力ポイントを指定した能力値に割り振る
