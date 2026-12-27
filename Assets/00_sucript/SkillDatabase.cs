@@ -8,6 +8,25 @@ using UnityEngine;
 /// </summary>
 public class SkillDatabase : MonoBehaviour
 {
+    // CSVの列番号(0始まり)
+    private const int SkillIdColumn = 0;
+    private const int NameColumn = 1;
+    private const int PowerColumn = 2;
+    private const int AccuracyColumn = 3;
+    private const int PriorityColumn = 4;
+    private const int ElementColumn = 5;
+    private const int TargetTypeColumn = 6;
+    private const int CategoryColumn = 7;
+    private const int CostTypeColumn = 8;
+    private const int CostColumn = 9;
+    private const int ColumnCount = 10;
+
+    // 1行目はヘッダーなので、技データは2行目から
+    private const int FirstDataLine = 1;
+
+    private const string ExpectedHeader =
+        "SkillId,Name,Power,Accuracy,Priority,Element,TargetType,Category,CostType,Cost";
+
     [Header("技データ")]
     [SerializeField] private TextAsset _skillCsv;
 
@@ -28,33 +47,31 @@ public class SkillDatabase : MonoBehaviour
 
         if (_skillCsv == null)
         {
-            Debug.Log("Skillデータがありません。", this);
+            Debug.LogError("Skillデータがありません。", this);
             return;
         }
 
         string[] lines = _skillCsv.text.TrimStart('\uFEFF').Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
 
-        if (lines.Length < 2)
+        if (lines.Length <= FirstDataLine)
         {
             Debug.LogError("Skill.csvに技データがありません", this);
             return;
         }
 
         //CSVのヘッダーを確認する
-        string expectedHeader = "SkillId,Name,Power,Accuracy,Priority,Element,TargetType";
-
-        if (lines[0].Trim() != expectedHeader)
+        if (lines[0].Trim() != ExpectedHeader)
         {
             Debug.LogError("Skills.csvのヘッダーが正しくありません。", this);
             return;
         }
 
-        for (int i = 1; i < lines.Length; i++)
+        for (int i = FirstDataLine; i < lines.Length; i++)
         {
             string[] values = lines[i].Split(',');
 
             // 列数が正しいか確認する。
-            if (values.Length != 7)
+            if (values.Length != ColumnCount)
             {
                 Debug.LogError(
                     $"Skills.csvの{i + 1}行目の列数が正しくありません。", this);
@@ -62,14 +79,14 @@ public class SkillDatabase : MonoBehaviour
             }
 
             // CSVの文字列を各データ型に変換する。
-            if (!int.TryParse(values[0], NumberStyles.Integer,
+            if (!int.TryParse(values[SkillIdColumn], NumberStyles.Integer,
                     CultureInfo.InvariantCulture, out int skillId) ||
-                !int.TryParse(values[2], NumberStyles.Integer,
+                !int.TryParse(values[PowerColumn], NumberStyles.Integer,
                     CultureInfo.InvariantCulture, out int power) ||
-                !int.TryParse(values[3], NumberStyles.Integer,
+                !int.TryParse(values[AccuracyColumn], NumberStyles.Integer,
                     CultureInfo.InvariantCulture, out int accuracy) ||
-                !int.TryParse(values[4], NumberStyles.Integer,
-                    CultureInfo.InvariantCulture, out int priority))
+                !int.TryParse(values[CostColumn], NumberStyles.Integer,
+                    CultureInfo.InvariantCulture, out int cost))
             {
                 Debug.LogError(
                     $"Skills.csvの{i + 1}行目に数値の不正があります。", this);
@@ -77,7 +94,31 @@ public class SkillDatabase : MonoBehaviour
             }
 
             // Enumの文字列を対応する値に変換する。
-            if (!Enum.TryParse(values[5], true, out ElementType element) ||
+            if (!Enum.TryParse(values[PriorityColumn], true, out SkillPriority priority) ||
+                !Enum.IsDefined(typeof(SkillPriority), priority))
+            {
+                Debug.LogError(
+                    $"Skills.csvの{i + 1}行目の優先度が正しくありません。", this);
+                continue;
+            }
+
+            if (!Enum.TryParse(values[CategoryColumn], true, out SkillCategory category) ||
+                !Enum.IsDefined(typeof(SkillCategory), category))
+            {
+                Debug.LogError(
+                    $"Skills.csvの{i + 1}行目の種類が正しくありません。", this);
+                continue;
+            }
+
+            if (!Enum.TryParse(values[CostTypeColumn], true, out SkillCostType costType) ||
+                !Enum.IsDefined(typeof(SkillCostType), costType))
+            {
+                Debug.LogError(
+                    $"Skills.csvの{i + 1}行目のコストの種類が正しくありません。", this);
+                continue;
+            }
+
+            if (!Enum.TryParse(values[ElementColumn], true, out ElementType element) ||
                 !Enum.IsDefined(typeof(ElementType), element))
             {
                 Debug.LogError(
@@ -85,7 +126,7 @@ public class SkillDatabase : MonoBehaviour
                 continue;
             }
 
-            if (!Enum.TryParse(values[6], true, out SkillTargetType targetType) ||
+            if (!Enum.TryParse(values[TargetTypeColumn], true, out SkillTargetType targetType) ||
                 !Enum.IsDefined(typeof(SkillTargetType), targetType))
             {
                 Debug.LogError(
@@ -98,14 +139,16 @@ public class SkillDatabase : MonoBehaviour
             {
                 SkillData skill = new SkillData(
                     skillId,
-                    values[1].Trim(),
+                    values[NameColumn].Trim(),
                     power,
                     accuracy,
                     priority,
                     element,
-                    targetType
+                    targetType,
+                    category,
+                    costType,
+                    cost
                 );
-
 
                 // IDの重複を確認して登録する。
                 if (_skills.ContainsKey(skillId))
@@ -144,9 +187,8 @@ public class SkillDatabase : MonoBehaviour
     /// <summary>
     /// skillIdから技のデータを取得できたかを判定する。
     /// <returns></returns>
-    public bool TryGetSkill(int skillId,out SkillData skill)
+    public bool TryGetSkill(int skillId, out SkillData skill)
     {
-        return _skills.TryGetValue(skillId,out skill);
+        return _skills.TryGetValue(skillId, out skill);
     }
 }
-

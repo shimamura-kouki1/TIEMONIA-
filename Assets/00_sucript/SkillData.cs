@@ -1,6 +1,14 @@
 using System;
+
+public enum SkillPriority { Last = -1, Normal = 0, First = 1 }  // 後出し・通常・最優先
+public enum SkillCostType { Mp, Hp }
+public enum SkillCategory { Physical, Magical, Heal }
+
 public class SkillData
 {
+    private const int MinAccuracy = 0;
+    private const int MaxAccuracy = 100;
+
     // 技を識別する固定ID
     public int SkillId { get; }
 
@@ -14,13 +22,22 @@ public class SkillData
     public int Accuracy { get; }
 
     // 行動優先度
-    public int Priority { get; }
+    public SkillPriority Priority { get; }
 
     // 技の属性
     public ElementType Element { get; }
 
     // 技の対象
     public SkillTargetType TargetType { get; }
+
+    // どの能力値で計算するか
+    public SkillCategory Category { get; }
+
+    // MPとHPのどちらを消費するか
+    public SkillCostType CostType { get; }
+
+    // 消費量
+    public int Cost { get; }
 
     /// <summary>
     /// 技の基本情報を初期化する。
@@ -30,9 +47,12 @@ public class SkillData
         string name,
         int power,
         int accuracy,
-        int priority,
+        SkillPriority priority,
         ElementType element,
-        SkillTargetType targetType)
+        SkillTargetType targetType,
+        SkillCategory category,
+        SkillCostType costType,
+        int cost)
     {
         if (skillId <= 0)
             throw new ArgumentOutOfRangeException(nameof(skillId));
@@ -43,8 +63,11 @@ public class SkillData
         if (power < 0)
             throw new ArgumentOutOfRangeException(nameof(power));
 
-        if (accuracy < 0 || accuracy > 100)
+        if (accuracy < MinAccuracy || accuracy > MaxAccuracy)
             throw new ArgumentOutOfRangeException(nameof(accuracy));
+
+        if (cost < 0)
+            throw new ArgumentOutOfRangeException(nameof(cost));
 
         SkillId = skillId;
         Name = name;
@@ -53,5 +76,8 @@ public class SkillData
         Priority = priority;
         Element = element;
         TargetType = targetType;
+        Category = category;
+        CostType = costType;
+        Cost = cost;
     }
 }
