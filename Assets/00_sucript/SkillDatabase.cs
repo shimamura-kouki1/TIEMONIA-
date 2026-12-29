@@ -19,13 +19,15 @@ public class SkillDatabase : MonoBehaviour
     private const int CategoryColumn = 7;
     private const int CostTypeColumn = 8;
     private const int CostColumn = 9;
-    private const int ColumnCount = 10;
+    private const int KindColumn = 10;
+    private const int EffectsColumn = 11;
+    private const int ColumnCount = 12;
 
     // 1行目はヘッダーなので、技データは2行目から
     private const int FirstDataLine = 1;
 
     private const string ExpectedHeader =
-        "SkillId,Name,Power,Accuracy,Priority,Element,TargetType,Category,CostType,Cost";
+        "SkillId,Name,Power,Accuracy,Priority,Element,TargetType,Category,CostType,Cost,Kind,Effects";
 
     [Header("技データ")]
     [SerializeField] private TextAsset _skillCsv;
@@ -134,6 +136,20 @@ public class SkillDatabase : MonoBehaviour
                 continue;
             }
 
+            if (!Enum.TryParse(values[KindColumn], true, out SkillKind skillKind) || !Enum.IsDefined(typeof(SkillKind), skillKind))
+            {
+                Debug.LogError(
+                    $"Skills.csvの{i + 1}行目の分類が正しくありません。", this);
+                continue;
+            }
+
+            if (!TryParseEffects(values[EffectsColumn], out List<SkillEffect> effects))
+            {
+                Debug.LogError(
+                    $"Skills.csvの{i + 1}行目の追加効果が正しくありません。", this);
+                continue;
+            }
+
             // 技データを生成する。
             try
             {
@@ -147,7 +163,9 @@ public class SkillDatabase : MonoBehaviour
                     targetType,
                     category,
                     costType,
-                    cost
+                    cost,
+                    skillKind,
+                    effects
                 );
 
                 // IDの重複を確認して登録する。
@@ -190,5 +208,48 @@ public class SkillDatabase : MonoBehaviour
     public bool TryGetSkill(int skillId, out SkillData skill)
     {
         return _skills.TryGetValue(skillId, out skill);
+    }
+
+    /// <summary>
+    /// 追加効果の文字列を変換する。
+    /// 書き方は「状態:確率」か「状態:確率:ターン数」。複数は ; で区切る。
+    /// </summary>
+    private static bool TryParseEffects(string text, out List<SkillEffect> effects)
+    {
+        effects = new List<SkillEffect>();
+
+        foreach (string entry in text.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (string.IsNullOrWhiteSpace(entry)) continue;
+
+            string[] parts = entry.Split(':');
+            int turns = 0;
+
+            if (parts.Length < 2 || parts.Length > 3 ||
+                !int.TryParse(parts[1], out int chance) || chance < 1 || chance > 100 ||
+                (parts.Length == 3 && (!int.TryParse(parts[2], out turns) || turns < 0)))
+            {
+                return false;
+            }
+
+            string statusName = parts[0].Trim();
+
+            if (Enum.TryParse(statusName, true, out MajorStatus major) &&
+                Enum.IsDefined(typeof(MajorStatus), major) && major != MajorStatus.None)
+            {
+                effects.Add(new SkillEffect(major, chance, turns));
+            }
+            else if (Enum.TryParse(statusName, true, out BattleStatus battle) &&
+                Enum.IsDefined(typeof(BattleStatus), battle) && battle != BattleStatus.None)
+            {
+                effects.Add(new SkillEffect(battle, chance));
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

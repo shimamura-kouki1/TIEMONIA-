@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 
 public enum SkillPriority { Last = -1, Normal = 0, First = 1 }  // 後出し・通常・最優先
 public enum SkillCostType { Mp, Hp }
 public enum SkillCategory { Physical, Magical, Heal }
+public enum SkillKind { Skill, Magic }
 
 public class SkillData
 {
@@ -36,8 +38,13 @@ public class SkillData
     // MPとHPのどちらを消費するか
     public SkillCostType CostType { get; }
 
+    //技か魔法か（アクションゲージの切り替えに使用）
+    public SkillKind SkillKind { get; }
+
     // 消費量
     public int Cost { get; }
+
+    public IReadOnlyList<SkillEffect> Effects { get; }
 
     /// <summary>
     /// 技の基本情報を初期化する。
@@ -52,7 +59,9 @@ public class SkillData
         SkillTargetType targetType,
         SkillCategory category,
         SkillCostType costType,
-        int cost)
+        int cost,
+        SkillKind skillKind,
+        IReadOnlyList<SkillEffect> effects)
     {
         if (skillId <= 0)
             throw new ArgumentOutOfRangeException(nameof(skillId));
@@ -79,5 +88,7 @@ public class SkillData
         Category = category;
         CostType = costType;
         Cost = cost;
+        SkillKind = skillKind;
+        Effects = effects ?? Array.Empty<SkillEffect>();
     }
 }
